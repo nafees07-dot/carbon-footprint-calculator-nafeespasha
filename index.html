@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html lang="en" ng-app="carbonApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carbon Footprint Estimator | Login & Signup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="auth-page" ng-controller="AuthController as auth" ng-cloak>
+    <div class="ambient-orb one"></div>
+    <div class="ambient-orb two"></div>
+    <div class="ambient-orb three"></div>
+
+    <main class="page-shell auth-shell-centered">
+      <section class="auth-card glass-panel">
+        <div class="card-heading">
+          <span class="page-tag">Authentication</span>
+          <h2>{{ auth.mode === 'signup' ? 'Create an Account' : 'Sign In to Continue' }}</h2>
+          <p>{{ auth.mode === 'signup' ? 'Complete the onboarding flow and save your account.' : 'Login with your registered username and password.' }}</p>
+        </div>
+
+        <div class="toggle-row" role="tablist" aria-label="choose auth mode">
+          <button
+            type="button"
+            class="toggle-btn"
+            ng-class="{ active: auth.mode === 'login' }"
+            ng-click="auth.setMode('login')"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            class="toggle-btn"
+            ng-class="{ active: auth.mode === 'signup' }"
+            ng-click="auth.setMode('signup')"
+          >
+            Signup
+          </button>
+        </div>
+
+        <form class="auth-form" ng-submit="auth.submit()" novalidate>
+          <div class="field-stack">
+            <div ng-if="auth.mode === 'signup'">
+              <div class="field-group">
+                <label for="signupEmail">Email</label>
+                <input
+                  id="signupEmail"
+                  class="input-field"
+                  type="email"
+                  ng-model="auth.signupEmail"
+                  placeholder="Enter your email"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="emailSecret">Email Password</label>
+                <div class="input-with-icon">
+                  <input
+                    id="emailSecret"
+                    class="input-field"
+                    ng-attr-type="{{ auth.showEmailSecret ? 'text' : 'password' }}"
+                    ng-model="auth.emailSecret"
+                    placeholder="Enter password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button type="button" class="eye-toggle" ng-click="auth.toggleEmailSecretVisibility()" aria-label="Toggle password visibility">
+                    <svg class="eye-icon" ng-class="{ 'eye-open': auth.showEmailSecret }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <line ng-if="!auth.showEmailSecret" x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div ng-if="auth.mode === 'login' || auth.signupStep === 2">
+              <div class="field-group">
+                <label for="username">Username</label>
+                <input
+                  id="username"
+                  class="input-field"
+                  type="text"
+                  ng-model="auth.username"
+                  placeholder="Enter username"
+                  autocomplete="username"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="password">Password</label>
+                <div class="input-with-icon">
+                  <input
+                    id="password"
+                    class="input-field"
+                    ng-attr-type="{{ auth.showPassword ? 'text' : 'password' }}"
+                    ng-model="auth.password"
+                    placeholder="Enter password (min 6 characters)"
+                    autocomplete="{{ auth.mode === 'login' ? 'current-password' : 'new-password' }}"
+                    minlength="6"
+                    required
+                  />
+                  <button type="button" class="eye-toggle" ng-click="auth.togglePasswordVisibility()" aria-label="Toggle password visibility">
+                    <svg class="eye-icon" ng-class="{ 'eye-open': auth.showPassword }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <line ng-if="!auth.showPassword" x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div ng-if="auth.mode === 'signup' && auth.signupStep === 2" class="field-group">
+              <label for="confirmPassword">Confirm Password</label>
+              <div class="input-with-icon">
+                <input
+                  id="confirmPassword"
+                  class="input-field"
+                  ng-attr-type="{{ auth.showConfirmPassword ? 'text' : 'password' }}"
+                  ng-model="auth.confirmPassword"
+                  placeholder="Repeat your password"
+                  autocomplete="new-password"
+                  minlength="6"
+                  required
+                />
+                <button type="button" class="eye-toggle" ng-click="auth.toggleConfirmPasswordVisibility()" aria-label="Toggle password visibility">
+                  <svg class="eye-icon" ng-class="{ 'eye-open': auth.showConfirmPassword }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <line ng-if="!auth.showConfirmPassword" x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-message" ng-class="auth.error ? 'error' : 'success'" ng-if="auth.message">
+            {{ auth.message }}
+          </div>
+
+          <div class="form-footer">
+            <div class="footer-copy">
+              <span>{{ auth.mode === 'signup' ? 'Step ' + auth.signupStep + ' of 2' : 'Enter your credentials to access the dashboard.' }}</span>
+            </div>
+            <button class="primary-btn" type="submit">
+              {{ auth.mode === 'signup' ? (auth.signupStep === 1 ? 'Verify Email' : 'Create Account') : 'Login' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"></script>
+    <script src="app-demo.js"></script>
+
+    <footer class="page-footer">
+      <p>@copyright-All Rights Reserved nafeespasha</p>
+    </footer>
+  </body>
+</html>
