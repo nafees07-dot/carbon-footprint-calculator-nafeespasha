@@ -1,0 +1,278 @@
+﻿<!DOCTYPE html>
+<html lang="en" ng-app="carbonApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carbon Footprint Estimator | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="dashboard-page" ng-controller="HubController as hub" ng-cloak>
+    <div class="ambient-orb one"></div>
+    <div class="ambient-orb two"></div>
+    <div class="ambient-orb three"></div>
+
+    <main class="page-shell dashboard-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark">CF</div>
+          <div class="brand-text">
+            <strong>Carbon Footprint Calculator</strong>
+            <span>Track monthly footprint and unlock smarter reduction insights.</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="secondary-btn" type="button" ng-click="hub.go('dashboard')">Dashboard</button>
+          <button class="secondary-btn" type="button" ng-click="hub.go('profile')">Profile</button>
+          <button class="primary-btn" type="button" ng-click="hub.go('calc')">Calculation</button>
+          <button class="primary-btn" type="button" ng-click="hub.openResults()">Next</button>
+          <button class="secondary-btn" type="button" ng-click="hub.logout()">Logout</button>
+        </div>
+      </header>
+
+      <section class="dashboard-layout">
+        <aside class="sidebar glass-card">
+          <div class="sidebar-head">
+            <span class="page-tag">Navigation</span>
+            <h3>Sections</h3>
+          </div>
+          <nav class="sidebar-menu">
+            <button class="sidebar-link" ng-class="{ active: hub.section === 'calc' }" ng-click="hub.go('calc')">
+              Calculation
+            </button>
+            <button class="sidebar-link" ng-class="{ active: hub.section === 'dashboard' }" ng-click="hub.go('dashboard')">
+              Dashboard
+            </button>
+            <button class="sidebar-link" ng-class="{ active: hub.section === 'profile' }" ng-click="hub.go('profile')">
+              Profile
+            </button>
+          </nav>
+        </aside>
+
+        <section class="content-panel glass-card">
+          <div ng-view></div>
+        </section>
+      </section>
+    </main>
+
+    <script type="text/ng-template" id="calcTemplate">
+      <div class="section-shell">
+        <div class="section-heading">
+          <div>
+            <h3>Calculation</h3>
+            <p>Submit monthly consumption data and persist the result to MongoDB.</p>
+          </div>
+          <span class="page-tag">Default active</span>
+        </div>
+
+        <form class="section-form" ng-submit="hub.submitEmission()" novalidate>
+          <div class="form-grid">
+            <div class="field-group">
+              <label>Fuel Consumption</label>
+              <input class="input-field" type="number" min="0" step="0.1" ng-model="hub.calc.fuel" placeholder="Enter liters per month" required />
+              <span class="input-hint">Liters per month</span>
+            </div>
+            <div class="field-group">
+              <label>Travel Distance</label>
+              <input class="input-field" type="number" min="0" step="0.1" ng-model="hub.calc.distance" placeholder="Enter kilometers per month" required />
+              <span class="input-hint">Kilometers per month</span>
+            </div>
+            <div class="field-group">
+              <label>Electricity Usage</label>
+              <input class="input-field" type="number" min="0" step="0.1" ng-model="hub.calc.electricity" placeholder="Enter kWh per month" required />
+              <span class="input-hint">kWh per month</span>
+            </div>
+            <div class="field-group">
+              <label>Month</label>
+              <select class="input-field" ng-model="hub.calc.month" ng-options="month for month in hub.months"></select>
+            </div>
+            <div class="field-group">
+              <label>Year</label>
+              <input class="input-field" type="text" ng-model="hub.calc.year" disabled />
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <div class="form-message error" ng-if="hub.calcMessage">{{ hub.calcMessage }}</div>
+            <button class="primary-btn" type="submit">Submit & Calculate</button>
+          </div>
+        </form>
+      </div>
+    </script>
+
+    <script type="text/ng-template" id="dashboardTemplate">
+      <div class="section-shell">
+        <div class="section-heading">
+          <div>
+            <h3>Dashboard</h3>
+            <p>Review yearly and monthly analytics for saved emissions.</p>
+          </div>
+          <span class="page-tag">Data view</span>
+        </div>
+
+        <div class="dashboard-controls">
+          <div>
+            <label>Year</label>
+            <select class="input-field" ng-model="hub.dashboard.year" ng-options="year for year in hub.dashboard.years" ng-change="hub.updateDashboard()"></select>
+          </div>
+          <div>
+            <label>Month</label>
+            <select class="input-field" ng-model="hub.dashboard.month" ng-options="month for month in hub.dashboard.monthOptions" ng-change="hub.updateDashboard()"></select>
+          </div>
+        </div>
+
+        <div class="mini-grid dashboard-summary">
+          <article class="chip">
+            <span>Total Emissions</span>
+            <strong>{{ hub.dashboard.totalEmissions | number:1 }} kg CO2e</strong>
+          </article>
+          <article class="chip">
+            <span>Average Monthly</span>
+            <strong>{{ hub.dashboard.averageEmissions | number:1 }} kg CO2e</strong>
+          </article>
+          <article class="chip">
+            <span>Selected Month</span>
+            <strong>{{ hub.dashboard.month === 'All' ? 'All months' : hub.dashboard.month }}</strong>
+          </article>
+          <article class="chip">
+            <span>Records</span>
+            <strong>{{ hub.dashboard.recordCount }}</strong>
+          </article>
+        </div>
+
+        <div class="chart-panel dashboard-charts">
+          <div class="chart-block">
+            <h4>Monthly Emissions</h4>
+            <canvas id="dashboardMonthlyChart"></canvas>
+          </div>
+          <div class="chart-block">
+            <h4>Yearly Comparison</h4>
+            <canvas id="dashboardYearlyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="section-details" ng-if="hub.dashboard.recordCount === 0">
+          <p class="empty-state">No emissions data has been recorded yet. Use the Calculation tab to submit your first month.</p>
+        </div>
+
+        <div class="section-details" ng-if="hub.dashboard.recordCount > 0">
+          <article class="detail-card">
+            <h4 class="centered-title">Selected Record</h4>
+            <p>{{ hub.dashboard.selectedMonthRecord.message }}</p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Value</th>
+                  <th>Unit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Fuel</td>
+                  <td>{{ hub.dashboard.selectedMonthRecord.fuel }}</td>
+                  <td>Liters</td>
+                </tr>
+                <tr>
+                  <td>Travel</td>
+                  <td>{{ hub.dashboard.selectedMonthRecord.distance }}</td>
+                  <td>Kilometers</td>
+                </tr>
+                <tr>
+                  <td>Electricity</td>
+                  <td>{{ hub.dashboard.selectedMonthRecord.electricity }}</td>
+                  <td>kWh</td>
+                </tr>
+                <tr>
+                  <td>CO2 Emission</td>
+                  <td>{{ hub.dashboard.selectedMonthRecord.totalCO2 | number:1 }}</td>
+                  <td>kg CO2e</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+    </script>
+
+    <script type="text/ng-template" id="profileTemplate">
+      <div class="section-shell">
+        <div class="section-heading">
+          <div>
+            <h3>Profile</h3>
+            <p>Your personal account details and reduction summary.</p>
+          </div>
+          <span class="page-tag">User info</span>
+        </div>
+
+        <div class="profile-summary">
+          <article class="chip">
+            <span>Username</span>
+            <strong>{{ hub.user.username }}</strong>
+          </article>
+          <article class="chip">
+            <span>Email</span>
+            <strong>{{ hub.user.email }}</strong>
+          </article>
+          <article class="chip">
+            <span>Last reduction rate</span>
+            <strong>{{ hub.profile.reductionRate | number:2 }}%</strong>
+          </article>
+          <article class="chip">
+            <span>Records saved</span>
+            <strong>{{ hub.profile.savedRecords }}</strong>
+          </article>
+        </div>
+
+        <div class="chart-panel profile-breakdown">
+          <div class="chart-block">
+            <h4>Average Usage Share</h4>
+            <div class="chart-container">
+              <canvas id="profilePieChart"></canvas>
+            </div>
+            <div class="chart-legend" ng-if="hub.profile.savedRecords > 0">
+              <div class="legend-item">
+                <span class="legend-color" style="background-color: rgba(98, 210, 162, 0.8);"></span>
+                <span class="legend-text">Fuel: {{ hub.profile.averageFuel | number:1 }} L</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color" style="background-color: rgba(125, 211, 252, 0.8);"></span>
+                <span class="legend-text">Travel: {{ hub.profile.averageDistance | number:1 }} km</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color" style="background-color: rgba(249, 168, 212, 0.8);"></span>
+                <span class="legend-text">Electricity: {{ hub.profile.averageElectricity | number:1 }} kWh</span>
+              </div>
+            </div>
+          </div>
+          <div class="insight-block">
+            <h4>Emission Reduction</h4>
+            <p>Comparing your latest month to the previous month gives a simple way to track progress over time.</p>
+            <p class="section-note">
+              If no historical data is available, the reduction rate will remain at 0% until a second monthly entry is recorded.
+            </p>
+          </div>
+        </div>
+
+        <div class="profile-empty" ng-if="hub.profile.savedRecords === 0">
+          <p class="empty-state">New users start with zero data. Submit a monthly calculation to see profile metrics and pie distribution.</p>
+        </div>
+      </div>
+    </script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app-demo.js"></script>
+
+    <footer class="page-footer">
+      <p>@copyright-All Rights Reserved nafeespasha</p>
+    </footer>
+  </body>
+</html>

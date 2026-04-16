@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="en" ng-app="carbonApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carbon Footprint Estimator | Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="results-page" ng-controller="ResultsController as results" ng-cloak>
+    <div class="ambient-orb one"></div>
+    <div class="ambient-orb two"></div>
+    <div class="ambient-orb three"></div>
+
+    <main class="page-shell results-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark">CF</div>
+          <div class="brand-text">
+            <strong>Carbon Footprint Estimator</strong>
+            <span>Result insights and monthly trend comparison</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="secondary-btn" type="button" ng-click="results.goBack()">Back</button>
+          <button class="primary-btn" type="button" ng-click="results.logout()">Logout</button>
+        </div>
+      </header>
+
+      <section class="results-intro">
+        <span class="page-tag">Page 3 · Results</span>
+        <h1 class="headline">Your latest carbon impact is ready to review.</h1>
+        <p class="subheadline">
+          View the current month result, compare trends across the year, and apply smart suggestions for the highest source.
+        </p>
+      </section>
+
+      <section class="results-grid">
+        <section class="hero-panel glass-card">
+          <div class="section-heading">
+            <div>
+              <h3>Monthly Result</h3>
+              <p>Big popup summary and animated counter for the latest month.</p>
+            </div>
+            <span class="page-tag">Focused insight</span>
+          </div>
+
+          <div class="result-strip">
+            <article class="result-pill">
+              <span>Total CO2</span>
+              <strong>{{ results.summary.totalCO2 | number:1 }} kg CO2e</strong>
+            </article>
+            <article class="result-pill">
+              <span>Month</span>
+              <strong>{{ results.summary.month }}</strong>
+            </article>
+            <article class="result-pill">
+              <span>Year</span>
+              <strong>{{ results.summary.year }}</strong>
+            </article>
+            <article class="result-pill">
+              <span>Top Source</span>
+              <strong>{{ results.summary.topSourceLabel }}</strong>
+            </article>
+          </div>
+
+          <div class="impact-callout" ng-if="results.summary.totalCO2 > 0">
+            <h2>Animated Total</h2>
+            <div class="impact-total">
+              <strong>{{ results.animatedTotal | number:1 }}</strong>
+              <span>kg CO2e</span>
+            </div>
+            <p>{{ results.summary.suggestionText }}</p>
+          </div>
+
+          <div class="empty-state" ng-if="results.summary.totalCO2 === 0">
+            No recent emission has been recorded yet. Submit a monthly calculation on the dashboard to see results.
+          </div>
+        </section>
+
+        <section class="comparison-panel glass-card">
+          <div class="section-heading">
+            <div>
+              <h3>Current Year Trends</h3>
+              <p>Compare monthly emissions in the selected year and review multi-year averages.</p>
+            </div>
+            <span class="page-tag">Graph view</span>
+          </div>
+
+          <div class="chart-panel results-charts">
+            <div class="chart-block">
+              <h4>Monthly CO2 Trend</h4>
+              <canvas id="resultsMonthlyChart"></canvas>
+            </div>
+            <div class="chart-block">
+              <h4>Yearly Comparison</h4>
+              <canvas id="resultsYearlyChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="suggestions-wrap">
+          <article class="suggestion-card featured glass-card">
+            <span class="page-tag">Smart suggestions</span>
+            <h3>{{ results.summary.suggestionTitle }}</h3>
+            <p>{{ results.summary.suggestionMessage }}</p>
+            <ul>
+              <li ng-repeat="tip in results.summary.suggestionTips">{{ tip }}</li>
+            </ul>
+          </article>
+
+          <div class="suggestion-list">
+            <article class="suggestion-card glass-card" ng-repeat="detail in results.suggestionCards">
+              <span class="page-tag">{{ detail.label }}</span>
+              <h4>{{ detail.heading }}</h4>
+              <p>{{ detail.message }}</p>
+              <strong>{{ detail.value | number:1 }} kg CO2e</strong>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app-demo.js"></script>
+
+    <footer class="page-footer">
+      <p>@copyright-All Rights Reserved nafeespasha</p>
+    </footer>
+  </body>
+</html>
